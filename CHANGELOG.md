@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.11
+
+- Unified the normal web interface and Wi-Fi setup portal into a single control panel.
+- Wi-Fi, talkgroup filter, and brightness settings are now available from the same page.
+- Added Wi-Fi network changes from the normal web interface with automatic restart.
+- Added `tgwatch.local` mDNS discovery.
+- Added the current local IP address to the LCD status header.
+- Removed the separate `/admin` page.
+- Improved Arduino CLI build compatibility by pinning the verified Adafruit GFX version.
+
 ## v0.10
 
 - Empty filter by default: accept all group-call talkgroups.

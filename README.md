@@ -4,9 +4,9 @@
 
 **Created by IU2VTP.**
 
-**Your talkgroups at a glance.** A compact Wi-Fi activity monitor for the **Waveshare ESP32-C6-Touch-LCD-1.47**, featuring HamThings and BrandMeister, highlighted live calls, touch controls, and a web brightness slider.
+**Your talkgroups at a glance.** A compact Wi-Fi activity monitor for the **Waveshare ESP32-C6-Touch-LCD-1.47**, featuring HamThings and BrandMeister, highlighted live calls, touch controls, and a unified local web control panel.
 
-**v0.10 · English edition · ESP32-C6 · Touch · 2.4 GHz Wi-Fi · All TGs by default**
+**v0.11 · English edition · ESP32-C6 · Touch · 2.4 GHz Wi-Fi · All TGs by default**
 
 [Installation](docs/INSTALLATION.md) · [Everyday use](#everyday-use) · [Building](docs/DEVELOPMENT.md) · [Troubleshooting](docs/INSTALLATION.md#troubleshooting)
 
@@ -19,7 +19,9 @@
 - Shows the **TG number and name** on the left, and **callsign and source node** on the right.
 - Switches networks with a **horizontal swipe**. Four rows per page, automatic paging every six seconds, and a large page counter beside the title.
 - Provides **Light 100%** and **Dark 15%** brightness presets, independently adjustable through the web interface.
-- Saves Wi-Fi credentials, selected network, brightness profile, and custom levels on the device.
+- Provides one unified web control panel for **Wi-Fi, talkgroup filtering, and display brightness**.
+- Advertises **`tgwatch.local`** through mDNS and shows the current local IP address directly on the LCD.
+- Saves Wi-Fi credentials, talkgroup filter, selected network, brightness profile, and custom levels on the device.
 
 This is an activity monitor: it **does not receive or play conversation audio**. Interface text is English; talkgroup names and other feed-provided content retain their original language.
 
@@ -31,9 +33,6 @@ This is an activity monitor: it **does not receive or play conversation audio**.
 
 The LCD images are **reconstructed 320 × 172 layouts**, using the firmware font and colors with demonstration data. They are not photographs or real radio activity. Physical backlight brightness is not simulated.
 
-<p align="center"><img src="docs/images/admin-web.png" alt="English admin interface with Light and Dark profiles and brightness slider" width="720"></p>
-
-*Browser screenshot of the English administration page served by the device.*
 
 ## Hardware
 
@@ -74,15 +73,15 @@ The script verifies SHA-256 hashes before flashing. See the [complete guide](doc
 | Swipe horizontally in either direction | Switch between HamThings and BrandMeister |
 | Tap **Light / Dark** at the bottom right | Switch profiles; the label shows the current profile |
 | Wait six seconds | Advance to the next page, when available |
-| Open `http://DEVICE-IP/admin` | Set the selected profile's brightness from 1% to 100% |
+| Open `http://tgwatch.local/` or `http://DEVICE-IP/` | Open the unified Wi-Fi, filter, and brightness control panel |
 
-Find the IP in your router's client list under `tgwatch`, or in the USB serial monitor at **115200 baud**. The slider applies after a short pause while dragging and saves after one second without changes. The touch button recalls those same custom levels.
+The current IPv4 address is shown directly on the TGWatch display. On networks that support mDNS, the device is also available at **`http://tgwatch.local/`**. The slider applies after a short pause while dragging and saves after one second without changes. The touch button recalls those same custom levels.
 
-The admin uses local HTTP without authentication. Use it on a trusted home network and do not expose the device's port to the Internet.
+The web control panel uses local HTTP without authentication. Use it on a trusted home network and do not expose the device's port to the Internet.
 
 ## Configure your talkgroups
 
-Open **`http://DEVICE-IP/admin`**, find **Talkgroup filter**, and choose one of the two alternatives:
+Open **`http://tgwatch.local/`** (or `http://DEVICE-IP/`), find **Talkgroup filter**, and choose one of the two alternatives:
 
 | Mode | Example | Matches |
 |---|---|---|
@@ -92,7 +91,7 @@ Open **`http://DEVICE-IP/admin`**, find **Talkgroup filter**, and choose one of 
 
 Press **Save filter**. The setting applies to both networks and survives restarts. The lists are cleared and the feeds reconnect to populate the new selection. Allow approximately one minute for fresh activity; BrandMeister has no initial history request.
 
-![Talkgroup filter in the web admin](docs/images/admin-filter.png)
+![Talkgroup filter in the web control panel](docs/images/admin-filter.png)
 
 Leave the field empty to accept all talkgroups, or enter one positive numeric prefix or up to 32 distinct, comma-separated favorite IDs. Spaces around commas are allowed; duplicates are merged. Values must be between 1 and 4294967295 without leading zeros. Invalid input leaves the previous filter unchanged. The LCD header shows the prefix or **Favorites**. The filter modes are alternatives, not combined rules.
 

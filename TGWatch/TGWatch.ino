@@ -45,7 +45,7 @@ const char *bootStage="globals";
 
 void traceBoot(const char *stage) {
   bootStage=stage;
-  Serial.printf("TGWatch v0.10: %s, heap=%u, reset=%d\n",stage,ESP.getFreeHeap(),(int)esp_reset_reason());
+  Serial.printf("TGWatch v0.11: %s, heap=%u, reset=%d\n",stage,ESP.getFreeHeap(),(int)esp_reset_reason());
 }
 
 void toggleBrightness() {
@@ -184,17 +184,9 @@ void drawPortal() {
   line(128); label(14,14,"BOOT: exit setup",MUTED); flush(128);
 }
 
-const char PORTAL_HTML[] PROGMEM=R"HTML(<!doctype html><html lang="en"><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>TGWatch - Wi-Fi</title>
-<style>body{font:17px system-ui;background:#0c1420;color:#edf6ff;max-width:420px;margin:50px auto;padding:24px}input,button{box-sizing:border-box;width:100%;font:inherit;padding:14px;margin:10px 0 22px;border-radius:10px;border:1px solid #657585}button{background:#53dcbb;color:#071713;font-weight:700}small{color:#bdcddd}</style>
-<h1>TGWatch</h1><p><small>Created by IU2VTP</small></p><p>Connect the display to your 2.4 GHz Wi-Fi network.</p>
-<form action="/save" method="post"><label>Network name (SSID)<input name="ssid" maxlength="32" required autocomplete="off"></label>
-<label>Wi-Fi password<input name="password" type="password" maxlength="63" autocomplete="off"></label>
-<button>Save and connect</button></form><small>Leave the password empty only for an open network. The device restarts after saving.</small></html>)HTML";
-
-const char ADMIN_HTML[] PROGMEM=R"HTML(<!doctype html><html lang="en"><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>TGWatch - Display</title>
-<style>body{font:17px system-ui;background:#0c1420;color:#edf6ff;max-width:440px;margin:40px auto;padding:24px}section{background:#172335;padding:24px;border-radius:20px}button{font:inherit;padding:12px 24px;border-radius:12px;border:1px solid #657585;background:#172335;color:white;margin:4px}button[aria-pressed=true]{background:#53dcbb;color:#071713}input{width:100%;accent-color:#53dcbb;margin:24px 0}output{font-size:32px}small{color:#bdcddd}</style>
+const char WEB_HTML[] PROGMEM=R"HTML(<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>TGWatch</title>
+<style>body{font:17px system-ui;background:#0c1420;color:#edf6ff;max-width:440px;margin:40px auto;padding:24px}section{background:#172335;padding:24px;border-radius:20px}button{font:inherit;padding:12px 24px;border-radius:12px;border:1px solid #657585;background:#172335;color:white;margin:4px}button[aria-pressed=true]{background:#53dcbb;color:#071713}input,textarea,select{box-sizing:border-box;width:100%;font:inherit;padding:10px;border-radius:8px;border:1px solid #657585;background:#0c1420;color:#edf6ff;margin:10px 0 18px}input[type=range]{padding:0;border:0}input[type=checkbox]{width:auto;margin:0 8px 0 0;accent-color:#53dcbb}output{font-size:32px}small{color:#bdcddd}</style>
 <h1>TGWatch</h1><p><small>Created by IU2VTP</small></p><section><h2>Display brightness</h2><p>Choose a profile and adjust its level.</p>
 <button id="day" aria-pressed="false">Light</button><button id="night" aria-pressed="false">Dark</button>
 <p><label for="level">Brightness</label> <output id="value">--</output></p>
@@ -206,6 +198,32 @@ const char ADMIN_HTML[] PROGMEM=R"HTML(<!doctype html><html lang="en"><meta char
 <textarea id="filterValue" rows="3" maxlength="351" style="box-sizing:border-box;width:100%;font:inherit;padding:12px;margin:12px 0" placeholder="Empty = all talkgroups"></textarea>
 <small>Leave empty to show all talkgroups. Otherwise enter one prefix or up to 32 comma-separated favorite IDs. Saved for both networks.</small>
 <p><button id="saveFilter" disabled>Save filter</button></p><small id="filterStatus" role="status">Loading filter...</small></section>
+
+<section style="margin-top:20px">
+<h2>Wi-Fi</h2>
+
+<p>Current network: <strong id="currentSsid">--</strong></p>
+<p><small id="wifiInfo">Loading network information...</small></p>
+
+<label for="wifiSsid">Network name (SSID)</label>
+<input id="wifiSsid" maxlength="32" autocomplete="off">
+
+<label for="wifiPassword">Wi-Fi password</label>
+<input id="wifiPassword"
+       type="password"
+       maxlength="63"
+       autocomplete="new-password"
+       placeholder="Leave blank to keep current password">
+
+<label style="display:block;margin:4px 0 20px">
+<input id="wifiOpen" type="checkbox">
+Open network (no password)
+</label>
+
+<p><button id="saveWifi" disabled>Save Wi-Fi &amp; restart</button></p>
+<small id="wifiStatus" role="status"></small>
+</section>
+
 <script>
 const level=document.querySelector('#level'),value=document.querySelector('#value'),status=document.querySelector('#status');
 let mode='day',timer;
@@ -219,9 +237,85 @@ const fm=document.querySelector('#filterMode'),fv=document.querySelector('#filte
 fetch('/filter').then(r=>{if(!r.ok)throw Error();return r.json();}).then(s=>{fm.value=s.mode;fv.value=s.value;fb.disabled=false;fs.textContent='Current filter loaded.';}).catch(()=>fs.textContent='Unable to load filter. Reload the page.');
 fm.onchange=()=>{fv.placeholder=fm.value==='prefix'?'Empty = all talkgroups':'Empty = all; example: 222, 91';};
 fb.onclick=async()=>{fb.disabled=true;try{const r=await fetch('/filter',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({mode:fm.value,value:fv.value})});if(!r.ok){fs.textContent=await r.text();return;}fs.textContent='Filter saved. Waiting for new activity.';}catch{fs.textContent='Connection unavailable. Try again.';}finally{fb.disabled=false;}};
+
+const wifiSsidEl=document.querySelector('#wifiSsid'),
+      wifiPassEl=document.querySelector('#wifiPassword'),
+      wifiOpenEl=document.querySelector('#wifiOpen'),
+      wifiSaveEl=document.querySelector('#saveWifi'),
+      wifiStatusEl=document.querySelector('#wifiStatus'),
+      wifiInfoEl=document.querySelector('#wifiInfo'),
+      currentSsidEl=document.querySelector('#currentSsid');
+
+fetch('/wifi')
+.then(r=>{
+  if(!r.ok) throw Error();
+  return r.json();
+})
+.then(w=>{
+  wifiSsidEl.value=w.ssid||'';
+  currentSsidEl.textContent=w.ssid||'Not configured';
+
+  if(w.portal){
+    wifiInfoEl.textContent='Setup mode · device address: 192.168.4.1';
+  }else{
+    wifiInfoEl.textContent=
+      (w.ip ? 'IP: '+w.ip+' · ' : '')+
+      'tgwatch.local';
+  }
+
+  wifiSaveEl.disabled=false;
+})
+.catch(()=>{
+  wifiInfoEl.textContent='Unable to load Wi-Fi information.';
+});
+
+wifiOpenEl.onchange=()=>{
+  wifiPassEl.disabled=wifiOpenEl.checked;
+
+  if(wifiOpenEl.checked){
+    wifiPassEl.value='';
+  }
+};
+
+wifiSaveEl.onclick=async()=>{
+  if(!confirm('Save Wi-Fi settings and restart TGWatch?'))
+    return;
+
+  wifiSaveEl.disabled=true;
+  wifiStatusEl.textContent='Saving Wi-Fi settings...';
+
+  try{
+    const r=await fetch('/wifi',{
+      method:'POST',
+      headers:{
+        'Content-Type':'application/x-www-form-urlencoded'
+      },
+      body:new URLSearchParams({
+        ssid:wifiSsidEl.value,
+        password:wifiPassEl.value,
+        open:wifiOpenEl.checked?'1':'0'
+      })
+    });
+
+    const text=await r.text();
+
+    if(!r.ok){
+      wifiStatusEl.textContent=text;
+      wifiSaveEl.disabled=false;
+      return;
+    }
+
+    wifiStatusEl.textContent=
+      'Saved. TGWatch is restarting...';
+
+  }catch{
+    wifiStatusEl.textContent=
+      'Connection closed while TGWatch restarted.';
+  }
+};
 </script></html>)HTML";
 
-void startAdmin() {
+void startWeb() {
   web.on("/filter",HTTP_ANY,[]{
     if (web.method()==HTTP_POST) {
       String mode=web.arg("mode"),value=web.arg("value");
@@ -246,8 +340,90 @@ void startAdmin() {
     String body; serializeJson(response,body);
     web.sendHeader("Cache-Control","no-store"); web.send(200,"application/json",body);
   });
-  web.on("/",HTTP_GET,[]{ web.send(200,"text/html; charset=utf-8",ADMIN_HTML); });
-  web.on("/admin",HTTP_GET,[]{ web.send(200,"text/html; charset=utf-8",ADMIN_HTML); });
+  web.on("/wifi",HTTP_ANY,[]{
+    if (web.method()==HTTP_POST) {
+      String ssid=web.arg("ssid");
+      String pass=web.arg("password");
+      bool open=web.arg("open")=="1";
+
+      if (!ssid.length() || ssid.length()>32) {
+        web.send(400,
+                 "text/plain; charset=utf-8",
+                 "Invalid network name.");
+        return;
+      }
+
+      if (!open && pass.length() &&
+          (pass.length()<8 || pass.length()>63)) {
+        web.send(400,
+                 "text/plain; charset=utf-8",
+                 "Wi-Fi password must contain 8-63 characters.");
+        return;
+      }
+
+      String newPassword;
+
+      if (open) {
+        newPassword="";
+      }
+      else if (pass.length()) {
+        newPassword=pass;
+      }
+      else if (ssid==wifiSsid) {
+        // Blank password + unchanged SSID:
+        // keep the existing saved password.
+        newPassword=wifiPassword;
+      }
+      else {
+        web.send(400,
+                 "text/plain; charset=utf-8",
+                 "Enter the password for the new network, or select Open network.");
+        return;
+      }
+
+      prefs.putString("ssid",ssid);
+      prefs.putString("password",newPassword);
+
+      wifiSsid=ssid;
+      wifiPassword=newPassword;
+
+      web.sendHeader("Cache-Control","no-store");
+      web.send(200,
+               "text/plain; charset=utf-8",
+               "Wi-Fi settings saved. Restarting.");
+
+      restartAt=millis()+1200;
+      rebootPending=true;
+      return;
+    }
+
+    if (web.method()!=HTTP_GET) {
+      web.send(405,"text/plain","");
+      return;
+    }
+
+    JsonDocument response;
+
+    response["ssid"]=wifiSsid;
+    response["portal"]=portal;
+    response["hostname"]="tgwatch.local";
+
+    if (portal) {
+      response["ip"]=WiFi.softAPIP().toString();
+    } else if (WiFi.status()==WL_CONNECTED) {
+      response["ip"]=WiFi.localIP().toString();
+    } else {
+      response["ip"]="";
+    }
+
+    String body;
+    serializeJson(response,body);
+
+    web.sendHeader("Cache-Control","no-store");
+    web.send(200,"application/json",body);
+  });
+
+  web.on("/",HTTP_GET,[]{ web.send(200,"text/html; charset=utf-8",WEB_HTML); });
   web.on("/brightness",HTTP_ANY,[]{
     if (web.method()==HTTP_POST) {
       String mode=web.arg("mode"),percent=web.arg("percent");
@@ -288,16 +464,6 @@ void startPortal() {
   bool apOk=WiFi.softAP(apName.c_str(),apPassword.c_str());
   Serial.printf("AP started: %d, IP: %s\n",apOk,WiFi.softAPIP().toString().c_str());
   dns.start(53,"*",WiFi.softAPIP());
-  web.on("/",HTTP_GET,[]{ web.send(200,"text/html; charset=utf-8",PORTAL_HTML); });
-  web.on("/save",HTTP_POST,[]{
-    String ssid=web.arg("ssid"), pass=web.arg("password");
-    if (!ssid.length() || ssid.length()>32 || pass.length()>63 || (pass.length() && pass.length()<8)) {
-      web.send(400,"text/plain; charset=utf-8","Invalid network name or password. Use 8-63 password characters, or leave empty for an open network."); return;
-    }
-    prefs.putString("ssid",ssid); prefs.putString("password",pass);
-    web.send(200,"text/html; charset=utf-8","<meta name='viewport' content='width=device-width'><h2>Network saved. Restarting.</h2><p>You can reconnect your phone to your network.</p>");
-    restartAt=millis()+1500; rebootPending=true;
-  });
   web.onNotFound([]{ web.sendHeader("Location","http://192.168.4.1/",true); web.send(302,"text/plain",""); });
   web.begin(); drawPortal(); traceBoot("portal: ready");
 }
@@ -478,7 +644,7 @@ void setup() {
   display.setTextColor(CYAN); display.setTextSize(2); display.setCursor(118,42);
   display.print("TGWatch");
   display.setTextColor(MUTED); display.setTextSize(1); display.setCursor(103,76);
-  display.print("v0.10 / Starting...");
+  display.print("v0.11 / Starting...");
   display.drawFastHLine(40,105,240,CARD);
   display.setTextColor(WHITE); display.setCursor(109,122);
   display.print("Created by IU2VTP");
@@ -491,11 +657,16 @@ void setup() {
   initTouch();
   traceBoot("NVS ready");
   bootAt=millis();
-  if (!wifiSsid.length()) { startAdmin(); startPortal(); } else { connectWifi(); startAdmin(); drawStatus(); }
+  if (!wifiSsid.length()) { startWeb(); startPortal(); } else { connectWifi(); startWeb(); drawStatus(); }
 }
 
 void loop() {
   web.handleClient();
+
+  if (rebootPending &&
+      (int32_t)(millis()-restartAt)>=0) {
+    ESP.restart();
+  }
   if (brightnessSaveAt && millis()-brightnessSaveAt>=1000) {
     prefs.putUChar("nightLevel",nightBrightness); prefs.putUChar("dayLevel",dayBrightness);
     prefs.putBool("night",nightMode); brightnessSaveAt=0;
@@ -518,7 +689,6 @@ void loop() {
   checkButton();
   if (portal) {
     dns.processNextRequest();
-    if (rebootPending && (int32_t)(millis()-restartAt)>=0) ESP.restart();
     delay(2); return;
   }
   if (WiFi.status()==WL_CONNECTED) {

@@ -56,28 +56,40 @@ If flashing cannot start, hold **BOOT**, press and release **RESET**, then relea
 1. On first boot, the display shows the **TGWatch-…** network and its generated password.
 2. Join that network from your phone or computer. Keep the connection even if it reports no Internet access.
 3. Open **http://192.168.4.1/**.
-4. Enter your **2.4 GHz Wi-Fi** SSID and password, then select **Save and connect**.
+4. Enter your **2.4 GHz Wi-Fi** SSID and password, then select **Save Wi-Fi & restart**.
 5. The board restarts. Reconnect your phone to your home Wi-Fi.
 
 There is no universal AP password. Each device stores its own generated password. While the setup portal is active, sending `p` through the serial monitor at 115200 baud prints the AP name and password.
 
 The network must allow NTP time synchronization and outbound TLS WebSocket connections on port 443. The current firmware does not require an API key.
 
-## 5. Open the admin
+## 5. Open the web control panel
 
-Find the device's IP in your router or serial monitor, then open:
+The current IP address is shown on the TGWatch display. Open:
 
 ```text
-http://DEVICE-IP/admin
+http://tgwatch.local/
 ```
 
-Select **Light** or **Dark** and move the slider. Defaults are 100% and 15%. Each profile saves its own level across restarts. During Wi-Fi setup, the same admin is available at `http://192.168.4.1/admin`.
+or, if mDNS is unavailable:
+
+```text
+http://DEVICE-IP/
+```
+
+The same control panel manages **Wi-Fi, Talkgroup filter, and Display brightness**. Select **Light** or **Dark** and move the slider; defaults are 100% and 15%, and each profile saves its own level across restarts.
+
+During Wi-Fi setup mode, the same interface is available at:
+
+```text
+http://192.168.4.1/
+```
 
 ## Troubleshooting
 
 ### Talkgroup selection
 
-The admin also provides **Talkgroup filter**. Choose **Prefix** and enter, for example, `222`, or choose **Favorites** and enter exact IDs separated by commas, for example `222, 22261, 91`. Press **Save filter**. This replaces the active filter for both networks, clears the previous rows, reconnects the feeds, and saves the setting across restarts.
+The web control panel also provides **Talkgroup filter**. Choose **Prefix** and enter, for example, `222`, or choose **Favorites** and enter exact IDs separated by commas, for example `222, 22261, 91`. Press **Save filter**. This replaces the active filter for both networks, clears the previous rows, reconnects the feeds, and saves the setting across restarts.
 
 Up to 32 distinct favorites are supported. Invalid input is rejected without changing the saved filter. The default is empty and accepts all talkgroups. Clear the field and save to remove filtering in either mode.
 
@@ -92,9 +104,9 @@ Up to 32 distinct favorites are supported. Invalid input is rejected without cha
 | `DATA ERR` | A message could not be parsed; the service format may have changed. Keep anonymized logs for diagnosis. |
 | No talkgroups | There may be no activity matching your filter in the last minute. Wait for initial events and try the other network. |
 | Light/Dark button | Tap and release at the bottom right. Moving your finger may be treated as a swipe. |
-| Admin unavailable | Use the current IP and `http://` on the same network. Check router client isolation. |
+| Web interface unavailable | Use the current IP and `http://` on the same network. Check router client isolation. |
 
-The firmware attempts to open the setup portal after about 45 seconds without Wi-Fi during the first minute after startup. To change networks, temporarily disable the old access point and restart the board.
+The firmware attempts to open the setup portal after about 45 seconds without Wi-Fi during the first minute after startup. When the device is still reachable, Wi-Fi can be changed directly from the normal web control panel. Setup mode remains available as a recovery path.
 
 The code also provides a three-second hold on the button configured at GPIO8. **Do not rely on the BOOT key for this application command on every board revision:** confirm its wiring first. The hardware BOOT/RESET sequence for download mode is a separate function.
 

@@ -1,3 +1,12 @@
+# Validation — v0.11
+
+- v0.11 compiled and uploaded successfully to Waveshare ESP32-C6-Touch-LCD-1.47 Touch hardware from macOS using Arduino CLI.
+- Unified local web interface verified for Wi-Fi configuration, talkgroup filtering, and Light/Dark brightness control.
+- `tgwatch.local` mDNS access verified on the local network.
+- Current local IPv4 address display verified on the LCD.
+- Wi-Fi credentials remain stored in device preferences and are not returned by the web API.
+- Release binaries are regenerated from the tested build and verified against `SHA256SUMS.txt`.
+
 # Validation — v0.10 English edition
 
 - English firmware rebuilt with official Espressif tools and Arduino core 3.3.1.

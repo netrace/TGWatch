@@ -28,7 +28,7 @@ python scripts/build.py --setup
 python scripts/build.py
 ```
 
-Output goes to `build/` without replacing release binaries. The setup command downloads the pinned core and libraries. The CLI workflow is supplied for reproduction but was not run end-to-end in the preparation environment. Release binaries were built directly with official Espressif GCC and core 3.3.1 flags. Byte-for-byte reproducibility is not claimed.
+Output goes to `build/` without replacing release binaries. The setup command downloads the pinned core and library versions listed above. The CLI workflow is supplied for reproduction but was not run end-to-end in the preparation environment. Release binaries were built directly with official Espressif GCC and core 3.3.1 flags. Byte-for-byte reproducibility is not claimed.
 
 ## Hardware-independent tests
 
@@ -66,9 +66,11 @@ Touch coordinates match the Adafruit rotation: for `ROTATION=1`, `x=319-rawY`, `
 - `FeedParser.h`: converts both feed schemas and distinguishes live from ended calls.
 - `SwipeDetector.h`: one network change per gesture.
 - `TrustAnchors.h`: public CA certificates for TLS connections.
-- `.ino`: hardware, UI, Wi-Fi setup, admin, and network connections.
+- `.ino`: hardware, unified web UI, Wi-Fi setup, mDNS, and network connections.
 
 NVS keys `dayLevel`, `nightLevel`, and `night` retain their historical names for compatibility; the UI calls the profiles **Light** and **Dark**. `/brightness` still uses `mode=day` or `mode=night`, with `percent=1..100` in POST requests. GET returns the current profile and percentage.
+
+`/wifi` GET returns the saved SSID, current IP address, setup-mode state, and hostname without exposing the saved Wi-Fi password. POST accepts a new SSID and password, or an explicitly open network, saves the credentials in NVS, and restarts the device.
 
 `/filter` GET returns `mode` and `value`. POST accepts URL-encoded `mode=prefix&value=222` or `mode=favorites&value=222,22261,91`. Invalid data returns HTTP 400 without modifying the filter. NVS stores `filterMode` and `filterValue`. Successful changes clear both activity stores and reconnect their feeds.
 
