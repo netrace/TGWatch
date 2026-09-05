@@ -9,3 +9,6 @@ test_swipe
 test_activity.exe
 test_swipe.exe
 .vscode/
+.tools/
+TGWatch-v*-firmware.zip
+RELEASE_NOTES.md
