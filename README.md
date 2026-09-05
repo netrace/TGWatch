@@ -128,12 +128,6 @@ SHA256SUMS.txt    Checksums of the distributed firmware binaries
 
 The English binaries were rebuilt from the included sources and flashed on ESP32-C6 Touch hardware. See [validation notes](docs/VALIDATION.md).
 
-## Publishing on GitHub
-
-Create a repository and upload **the contents of this folder**, keeping `README.md` at its root. Relative image and documentation links will work automatically. Attach the ZIP to a `v0.10` release and use [CHANGELOG.md](CHANGELOG.md) for release notes.
-
-No credentials, device memory dumps, or raw feed captures are included. The original TGWatch project code is licensed under the **MIT License**. Third-party components remain subject to their respective licenses and notices, listed in [THIRD_PARTY.md](THIRD_PARTY.md).
-
 ## Credits
 
 Created by **IU2VTP**. Built with the open-source libraries listed in [THIRD_PARTY.md](THIRD_PARTY.md). HamThings and BrandMeister provide the activity feeds.
