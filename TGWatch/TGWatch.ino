@@ -1,4 +1,5 @@
 #include <WiFi.h>
+#include <ESPmDNS.h>
 #include <WebServer.h>
 #include <DNSServer.h>
 #include <Preferences.h>
@@ -28,6 +29,8 @@ DNSServer dns;
 Preferences prefs;
 String wifiSsid, wifiPassword, apName, apPassword;
 bool portal=false, socketsStarted=false, rebootPending=false;
+bool mdnsStarted=false;
+uint32_t lastMdnsTry=0;
 uint32_t bootAt=0, restartAt=0, lastDraw=0, pageAt=0, lastWifiTry=0;
 uint8_t selected=0;
 size_t page=0;
@@ -270,6 +273,10 @@ void startPortal() {
   socketsStarted=false;
   portal=true;
   traceBoot("portal: AP mode");
+  if (mdnsStarted) {
+    MDNS.end();
+    mdnsStarted=false;
+  }
   bool modeOk=WiFi.mode(WIFI_AP);
   Serial.printf("AP mode: %d\n",modeOk);
   char suffix[7], password[11];
@@ -389,8 +396,10 @@ void drawStatus() {
   else if (!clockReady()) status="NTP WAIT";
   else if (!feed.connected) { status="OFFLINE"; statusColor=RED; }
   else if (feed.schemaError) { status="DATA ERR"; statusColor=RED; }
-  else { status="ONLINE"; statusColor=GREEN; }
-  label(254,5,status,statusColor);
+  else { status=WiFi.localIP().toString(); statusColor=GREEN; }
+  int statusX=312-(int)status.length()*6;
+  if (statusX<200) statusX=200;
+  label(statusX,5,status,statusColor);
   label(12,24,ActivityStore::filter.all()?"All TGs / 60s":(ActivityStore::filter.favorites?"Favorites / 60s":"TG "+String(ActivityStore::filter.prefix)+"* / 60s"),MUTED);
   label(164,24,String(count)+(feed.store.overflow?"+ TG":" TG"),MUTED);
   flush(0);
@@ -514,12 +523,29 @@ void loop() {
   }
   if (WiFi.status()==WL_CONNECTED) {
     lastWifiTry=millis();
+
+    if (!mdnsStarted && millis()-lastMdnsTry>=10000) {
+      lastMdnsTry=millis();
+      if (MDNS.begin("tgwatch")) {
+        MDNS.addService("http","tcp",80);
+        mdnsStarted=true;
+        Serial.printf("mDNS ready: http://tgwatch.local/ (%s)\n",
+                      WiFi.localIP().toString().c_str());
+      } else {
+        Serial.println("mDNS: startup failed");
+      }
+    }
+
     if (clockReady() && !socketsStarted) startSockets();
     if (socketsStarted) for (auto &f:feeds) {
       f.socket.loop();
       if (f.connected && millis()-f.packetAt>f.timeoutMs) { f.socket.disconnect(); f.connected=false; }
     }
   } else {
+    if (mdnsStarted) {
+      MDNS.end();
+      mdnsStarted=false;
+    }
     for (auto &f:feeds) if (f.connected) { f.socket.disconnect(); f.connected=false; }
     if (millis()-lastWifiTry>45000 && millis()-bootAt<60000) startPortal();
   }
