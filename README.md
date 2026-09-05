@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/images/cover.png" alt="TGWatch — HamThings and BrandMeister" width="100%"></p>
+﻿<p align="center"><img src="docs/images/cover.png" alt="TGWatch â€” HamThings and BrandMeister" width="100%"></p>
 
 # TGWatch
 
@@ -6,9 +6,9 @@
 
 **Your talkgroups at a glance.** A compact Wi-Fi activity monitor for the **Waveshare ESP32-C6-Touch-LCD-1.47**, featuring HamThings and BrandMeister, highlighted live calls, touch controls, and a web brightness slider.
 
-**v0.10 · English edition · ESP32-C6 · Touch · 2.4 GHz Wi-Fi · All TGs by default**
+**v0.10 Â· English edition Â· ESP32-C6 Â· Touch Â· 2.4 GHz Wi-Fi Â· All TGs by default**
 
-[Installation](docs/INSTALLATION.md) · [Everyday use](#everyday-use) · [Building](docs/DEVELOPMENT.md) · [Troubleshooting](docs/INSTALLATION.md#troubleshooting)
+[Installation](docs/INSTALLATION.md) Â· [Everyday use](#everyday-use) Â· [Building](docs/DEVELOPMENT.md) Â· [Troubleshooting](docs/INSTALLATION.md#troubleshooting)
 
 ## Features
 
@@ -29,7 +29,7 @@ This is an activity monitor: it **does not receive or play conversation audio**.
 |:---:|:---:|
 | ![HamThings preview](docs/images/hamthings.png) | ![BrandMeister preview](docs/images/brandmeister.png) |
 
-The LCD images are **reconstructed 320 × 172 layouts**, using the firmware font and colors with demonstration data. They are not photographs or real radio activity. Physical backlight brightness is not simulated.
+The LCD images are **reconstructed 320 Ã— 172 layouts**, using the firmware font and colors with demonstration data. They are not photographs or real radio activity. Physical backlight brightness is not simulated.
 
 <p align="center"><img src="docs/images/admin-web.png" alt="English admin interface with Light and Dark profiles and brightness slider" width="720"></p>
 
@@ -51,13 +51,13 @@ Download or clone this repository and open a terminal in its root folder. Instal
 python -m pip install esptool==5.1.0
 ```
 
-**First installation** — replace `COM17` with your board's serial port:
+**First installation** â€” replace `COM17` with your board's serial port:
 
 ```sh
 python scripts/flash.py --port COM17 --mode install
 ```
 
-A full installation replaces the previous firmware and clears configuration within the written area. After rebooting, join **TGWatch-…** using the password shown on the display, open **http://192.168.4.1/**, and enter your Wi-Fi details.
+A full installation replaces the previous firmware and clears configuration within the written area. After rebooting, join **TGWatch-â€¦** using the password shown on the display, open **http://192.168.4.1/**, and enter your Wi-Fi details.
 
 **Updating an existing TGWatch installation with the same partition layout**, preserving settings:
 
@@ -132,8 +132,9 @@ The English binaries were rebuilt from the included sources and flashed on ESP32
 
 Create a repository and upload **the contents of this folder**, keeping `README.md` at its root. Relative image and documentation links will work automatically. Attach the ZIP to a `v0.10` release and use [CHANGELOG.md](CHANGELOG.md) for release notes.
 
-No credentials, device memory dumps, or raw feed captures are included. No general license has been assigned to the original project code; choose a license before describing it as open source. Dependency notices are listed in [THIRD_PARTY.md](THIRD_PARTY.md).
+No credentials, device memory dumps, or raw feed captures are included. The original TGWatch project code is licensed under the **MIT License**. Third-party components remain subject to their respective licenses and notices, listed in [THIRD_PARTY.md](THIRD_PARTY.md).
 
 ## Credits
 
 Created by **IU2VTP**. Built with the open-source libraries listed in [THIRD_PARTY.md](THIRD_PARTY.md). HamThings and BrandMeister provide the activity feeds.
+
