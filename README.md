@@ -129,4 +129,4 @@ The English binaries were rebuilt from the included sources and flashed on ESP32
 
 ## Credits
 
-Created by **IU2VTP**. Built with the open-source libraries listed in [THIRD_PARTY.md](THIRD_PARTY.md). HamThings and BrandMeister provide the activity feeds.
+Created by **IU2VTP**, developed with the help of [Claude Code](https://claude.com/claude-code). Built with the open-source libraries listed in [THIRD_PARTY.md](THIRD_PARTY.md). HamThings and BrandMeister provide the activity feeds.
